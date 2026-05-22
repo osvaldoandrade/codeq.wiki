@@ -1,6 +1,6 @@
 # codeQ
 
-codeQ is a task queue server written in Go. It accepts tasks over an HTTP API or a pair of bidirectional gRPC streams, persists them on an embedded LSM tree (Pebble), and hands them out to workers under a lease-based at-least-once delivery contract. A single binary serves producers, workers, and operators; the same binary forms a three-node raft cluster when high availability matters.
+codeQ is a task queue server written in Go. It accepts tasks over an HTTP API or a pair of bidirectional gRPC streams, persists them on an embedded LSM tree, and hands them out to workers under a lease-based at-least-once delivery contract. A single binary serves producers, workers, and operators; the same binary forms a three-node raft cluster when high availability matters.
 
 The design is opinionated. There is one storage engine (Pebble), one consensus protocol (raft via `hashicorp/raft`), and one transport for inter-node traffic (gRPC over a multiplexed TCP listener). Tasks are addressed by a server-assigned UUID. Queue ordering is per-command, priority + FIFO inside a priority. Workers pull, never poll a database directly. Most everything happens in one process; the open ports are `:8080` (HTTP), `:9091` (worker gRPC stream), `:9092` (producer gRPC stream), `:9090` (cluster control plane), and `:7000` (raft mux). Everything else — metrics, profiling, tracing — rides those listeners or piggybacks on the HTTP one.
 
@@ -38,10 +38,6 @@ If you came here with a specific intent, the table below points to a single page
 | I want to see throughput numbers | [Single-Node Throughput](Performance-Single-Node-Throughput) |
 | I want to tune for my workload | [Tuning Knobs](Performance-Tuning-Knobs) |
 | Production broke and I need help | [Observability Overview](Observability-Overview) |
-
-## A note on prose
-
-The pages in this wiki are written long-form on purpose. codeQ is not a configuration file; understanding what it does, and what it does not do, requires reading a few paragraphs. Where a table or bullet list is the right shape for the information, the page uses one. Where the right shape is two paragraphs explaining a tradeoff, the page uses two paragraphs. If you only want the command, every page has the command. If you want the why, the why is there too.
 
 ## Source code and issues
 
