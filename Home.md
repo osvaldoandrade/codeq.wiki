@@ -2,10 +2,6 @@
 
 codeQ is a task queue server written in Go. It accepts tasks over an HTTP API or a pair of bidirectional gRPC streams, persists them on an embedded LSM tree, and hands them out to workers under a lease-based at-least-once delivery contract. A single binary serves producers, workers, and operators; the same binary forms a three-node raft cluster when high availability matters.
 
-The design is opinionated. There is one storage engine (Pebble), one consensus protocol (raft via `hashicorp/raft`), and one transport for inter-node traffic (gRPC over a multiplexed TCP listener). Tasks are addressed by a server-assigned UUID. Queue ordering is per-command, priority + FIFO inside a priority. Workers pull, never poll a database directly. Most everything happens in one process; the open ports are `:8080` (HTTP), `:9091` (worker gRPC stream), `:9092` (producer gRPC stream), `:9090` (cluster control plane), and `:7000` (raft mux). Everything else — metrics, profiling, tracing — rides those listeners or piggybacks on the HTTP one.
-
-This wiki documents the system from three angles. The first is operational: how to run codeQ on a laptop, in Docker, with `docker compose`, or on Kubernetes. The second is conceptual: what a task is, what a lease means, what consensus buys you, what a shard is, why the cluster topology looks the way it does. The third is reference: every endpoint, every metric, every tuning knob.
-
 ## Read by section
 
 The wiki is organized into six sections. Each section has an overview page that explains what the section covers and who it is for, followed by topical pages that go deep on one idea at a time. Start at the overview if you are new to codeQ; jump to a topical page if you already know what you want.
